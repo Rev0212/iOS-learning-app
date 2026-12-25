@@ -19,7 +19,7 @@ final class AppContainer {
     
     init(
         environment: NetworkEnvironment = .staging,
-        tokenProvider: AuthTokenProviding = AuthTokenProvider()
+        tokenProvider: AuthTokenProviding = KeychainTokenStore()
     ) {
         self.environment = environment
         self.tokenProvider = tokenProvider
