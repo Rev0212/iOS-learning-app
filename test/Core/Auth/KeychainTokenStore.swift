@@ -8,7 +8,7 @@
 import Security
 import Foundation
 
-final class KeychainTokenStore: AuthTokenProviding, Sendable {
+final class KeychainTokenStore: AuthTokenProviding,TokenProviding, Sendable {
 
     enum KeychainError: Error {
         case unknown(OSStatus)

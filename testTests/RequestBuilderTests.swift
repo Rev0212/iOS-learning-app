@@ -35,7 +35,7 @@ struct RequestBuilderTests {
         )
 
         // Assert
-        #expect(request.url?.absoluteString == "https://api-staging.example.com/users?page=2")
+        #expect(request.url?.absoluteString == "https://api.example.com/users?page=2")
     }
 
     @Test func bodySetsContentType() throws {
@@ -136,7 +136,7 @@ struct RequestBuilderTests {
         )
 
         // Assert
-        #expect(request.url?.absoluteString == "https://staging-auth.example.com/login")
+        #expect(request.url?.absoluteString == "https://auth.example.com/login")
     }
 
     @Test func methodAndBodyAreSet() throws {
@@ -175,11 +175,11 @@ struct RequestBuilderTests {
 
     private func makeBuilder(
         token: String? = "abc",
-        service: BackendService = .mainModule,
+        service: BackendService = .main,
         authType: AuthType = .authenticated
     ) -> RequestBuilder {
         RequestBuilder(
-            environment: .staging,
+            environment: .production,
             backendService: service,
             tokenProvider: FakeTokenProvider(token: token),
             authType: authType

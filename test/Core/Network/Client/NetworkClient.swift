@@ -8,6 +8,7 @@
 import Foundation
 import os
 
+@MainActor
 struct NetworkClient: NetworkRequesting {
 
     private let backendService: BackendService

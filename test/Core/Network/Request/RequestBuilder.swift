@@ -18,8 +18,8 @@ struct RequestBuilder {
         switch backendService {
         case .auth:
             return environment.authBaseURL
-        case .mainModule:
-            return environment.userBaseURL
+        case .main:
+            return environment.mainBaseURL
         }
     }
 

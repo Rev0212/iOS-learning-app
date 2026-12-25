@@ -7,5 +7,5 @@
 
 enum BackendService {
     case auth
-    case mainModule
+    case main
 }
