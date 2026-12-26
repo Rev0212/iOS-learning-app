@@ -7,29 +7,41 @@
 
 final class AppContainer {
     
-    private let environment: NetworkEnvironment
-    private let tokenProvider: AuthTokenProviding
+    let session: Session
     
-    private lazy var mainUnAuthenticatedClient: NetworkRequesting = NetworkClient(
+    private let environment: NetworkEnvironment
+    private let tokenStore: AuthTokenProviding & TokenProviding
+    
+    private lazy var authClient: NetworkRequesting = NetworkClient(
         env: environment,
-        service: .main,
-        tokenProvider: tokenProvider,
+        service: .auth,
+        tokenProvider: tokenStore,
         authType: .unauthenticated
     )
     
     private lazy var mainAuthenticaltedClient: NetworkRequesting = NetworkClient(
         env: environment,
         service: .main,
-        tokenProvider: tokenProvider,
+        tokenProvider: tokenStore,
         authType: .authenticated
+    )
+    
+    lazy var loginFeature = LoginFeature(
+        authClient: authClient,
+        tokenStore: tokenStore,
+        onLoginSuccess: { [session] in session.didLogIn() }
+    )
+    
+    lazy var productFeature = ProductFeature(
+        client: mainAuthenticaltedClient
     )
     
     init(
         environment: NetworkEnvironment = .staging,
-        tokenProvider: AuthTokenProviding = KeychainTokenStore()
+        tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore()
     ) {
         self.environment = environment
-        self.tokenProvider = tokenProvider
+        self.tokenStore = tokenStore
+        self.session = Session(tokenStore: tokenStore)
     }
-    
 }

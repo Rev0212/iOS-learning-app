@@ -1,0 +1,66 @@
+//
+//  ProductsViewModel.swift
+//  test
+//
+//  Created by Revanth A on 26/12/26.
+//
+
+import Observation
+import Foundation
+
+@Observable
+final class ProductsViewModel : Observable {
+    
+    private var service:  ProductService
+    private(set) var state: UIState<[Product]> = .loading
+    private(set) var hasMore = false
+    private var isLoadingMore = false
+    
+    
+    private var numberOfProductsInEachPage: Int = 10
+    
+    init(service: ProductService) {
+        self.service = service
+    }
+    
+    func loadProducts() async {
+        if case .success = state { return }
+            state = .loading
+            do {
+                let res = try await service.fetchProducts(limit: numberOfProductsInEachPage, skip: 0)
+                hasMore = res.count == numberOfProductsInEachPage
+                state = .success(data: res)
+            } catch {
+                state = .error(error.localizedDescription)
+            }
+    }
+    
+    func loadMore() async {
+        guard case .success(let current) = state, hasMore, !isLoadingMore else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        
+        do {
+            let next = try await service.fetchProducts(limit: numberOfProductsInEachPage, skip: current.count)
+            // A refresh may have replaced the list while we waited
+            guard case .success(let latest) = state, latest.count == current.count else { return }
+            hasMore = next.count == numberOfProductsInEachPage
+            state = .success(data: latest + next)
+        } catch {
+            // keep showing the products we have
+        }
+    }
+    
+    func refresh() async {
+        do {
+            let products = try await service.fetchProducts(limit: numberOfProductsInEachPage, skip: 0)
+            hasMore = products.count == numberOfProductsInEachPage
+            state = .success(data: products)
+        } catch {
+                // keep showing the old products
+        }
+        
+    }
+    
+    
+}

@@ -8,4 +8,5 @@
 protocol TokenProviding {
     func getToken() -> String?
     func removeToken() throws
+    func saveToken(_ token: String) throws
 }

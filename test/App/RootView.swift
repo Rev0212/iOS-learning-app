@@ -13,12 +13,14 @@ struct RootView: View {
 
     init(container: AppContainer) {
         self.container = container
-       
     }
 
     var body: some View {
-        NavigationStack() {
-            
+        if container.session.isLoggedIn {
+            MainView(productFeature: container.productFeature)
+                .environment(container.session)
+        } else {
+            container.loginFeature.makeLoginView()
         }
     }
 }
