@@ -52,6 +52,8 @@ struct ProductSuccessView: View {
             LazyVStack(alignment: .leading, spacing: 16) {
                 ForEach(products) { product in
                     ProductRow(product: product)
+                    
+                    Divider()
                 }
                 
                 if hasMore {
@@ -77,7 +79,16 @@ struct ProductRow: View {
                 Text(product.title)
                 Text(product.price, format: .currency(code: "USD"))
             }
+            
+            Spacer()
+            
+            Button(action: {}) {
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(.black)
+                    .padding(.trailing, 16)
+            }
           
         }
+        .frame(maxWidth: .infinity)
     }
 }

@@ -9,17 +9,38 @@ import SwiftUI
 
 
 struct MainView: View {
-
     
     let productFeature: ProductFeature
-    @State private var router = Router()
     
+    @State private var selectedTab: AppTab = .Products
+    @State private var productsRouter = Router()
+    @State private var cartRouter = Router()
+    @State private var profileRouter = Router()
     
     var body: some View {
-        NavigationStack(path: $router.path) {
-            productFeature.makeProductView()
+        
+        TabView(selection: $selectedTab) {
+            
+            Tab("Products", systemImage: "square.grid.2x2", value: .Products) {
+                NavigationStack(path: $productsRouter.path) {
+                    productFeature.makeProductView()
+                }
+                .environment(productsRouter)
+            }
+            
+            Tab("Cart", systemImage: "cart", value: .Cart) {
+                NavigationStack(path: $cartRouter.path) {
+                    Text("Cart Screen")
+                }
+                .environment(cartRouter)
+            }
+            
+            Tab("Profile", systemImage: "person", value: .Profile) {
+                NavigationStack(path: $profileRouter.path) {
+                    Text("Profile Screen")
+                }
+                .environment(profileRouter)
+            }
         }
-        .environment(router)
     }
-    
 }
