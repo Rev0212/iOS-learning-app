@@ -38,6 +38,10 @@ final class AppContainer {
         client: mainAuthenticaltedClient
     )
     
+    lazy var profileFeature = ProfileFeature(
+        session: session
+    )
+    
     init(
         environment: NetworkEnvironment = .staging,
         tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore(),

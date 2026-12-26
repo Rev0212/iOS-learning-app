@@ -10,7 +10,8 @@ import SwiftUI
 
 struct MainView: View {
     
-    let productFeature: ProductFeature
+    let container: AppContainer
+
     
     @State private var selectedTab: AppTab = .Products
     @State private var productsRouter = Router()
@@ -23,7 +24,7 @@ struct MainView: View {
             
             Tab("Products", systemImage: "square.grid.2x2", value: .Products) {
                 NavigationStack(path: $productsRouter.path) {
-                    productFeature.makeProductView()
+                    container.productFeature.makeProductView()
                 }
                 .environment(productsRouter)
             }
@@ -37,7 +38,7 @@ struct MainView: View {
             
             Tab("Profile", systemImage: "person", value: .Profile) {
                 NavigationStack(path: $profileRouter.path) {
-                    Text("Profile Screen")
+                    container.profileFeature.makeProfileView()
                 }
                 .environment(profileRouter)
             }

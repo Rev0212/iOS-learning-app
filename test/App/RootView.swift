@@ -17,7 +17,7 @@ struct RootView: View {
 
     var body: some View {
         if container.session.isLoggedIn {
-            MainView(productFeature: container.productFeature)
+            MainView(container: container)
                 .environment(container.session)
         } else {
             container.loginFeature.makeLoginView()

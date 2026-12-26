@@ -12,4 +12,5 @@ extension Logger {
     
     private static let subsystem = Bundle.main.bundleIdentifier ?? "com.example.test"
     static let network = Logger(subsystem: subsystem, category: "network")
+    static let app = Logger(subsystem: subsystem, category: "app")
 }
