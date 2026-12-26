@@ -1,0 +1,15 @@
+{
+  "originHash" : "90f12813a4e8500dee7fa7412f74bbf8ed44a51cdf6da9b6727c6d9765f4692e",
+  "pins" : [
+    {
+      "identity" : "ios-networkinspector",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Rev0212/iOS-NetworkInspector",
+      "state" : {
+        "branch" : "main",
+        "revision" : "09e7b2f712d7d4071e28512e2ad51b1c52986139"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -6,15 +6,24 @@
 //
 
 import SwiftUI
+import NetworkInspector
 
 @main
-struct testApp: App {
-
+struct TestApp: App {
+    
     private let container = AppContainer()
-
+    
+    init() {
+        LeapInspector.enable()
+    }
+    
     var body: some Scene {
         WindowGroup {
             RootView(container: container)
+                .onAppear {
+                    LeapInspector.enableFloatingButton()
+                }
         }
+        
     }
 }

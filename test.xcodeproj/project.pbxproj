@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F2BE8C1E30E03C6700118A84 /* NetworkInspector in Frameworks */ = {isa = PBXBuildFile; productRef = F2BE8C1D30E03C6700118A84 /* NetworkInspector */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		F2BE8B8630DE513C00118A84 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -46,6 +50,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2BE8C1E30E03C6700118A84 /* NetworkInspector in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -113,6 +118,7 @@
 			);
 			name = test;
 			packageProductDependencies = (
+				F2BE8C1D30E03C6700118A84 /* NetworkInspector */,
 			);
 			productName = test;
 			productReference = F2C4299F30D81894007E753A /* test.app */;
@@ -147,6 +153,9 @@
 			);
 			mainGroup = F2C4299630D81894007E753A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F2BE8C1C30E03C6700118A84 /* XCRemoteSwiftPackageReference "iOS-NetworkInspector" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = F2C429A030D81894007E753A /* Products */;
 			projectDirPath = "";
@@ -462,6 +471,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F2BE8C1C30E03C6700118A84 /* XCRemoteSwiftPackageReference "iOS-NetworkInspector" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Rev0212/iOS-NetworkInspector";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		F2BE8C1D30E03C6700118A84 /* NetworkInspector */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F2BE8C1C30E03C6700118A84 /* XCRemoteSwiftPackageReference "iOS-NetworkInspector" */;
+			productName = NetworkInspector;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = F2C4299730D81894007E753A /* Project object */;
 }
