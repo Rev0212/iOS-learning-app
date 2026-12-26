@@ -10,7 +10,7 @@ struct ProductsResponse: Decodable {
     let products: [Product]
 }
 
-struct Product: Decodable, Identifiable {
+struct Product: Decodable, Identifiable, Hashable{
     let id: Int
     let title: String
     let price: Double

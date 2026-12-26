@@ -25,6 +25,12 @@ struct MainView: View {
             Tab("Products", systemImage: "square.grid.2x2", value: .Products) {
                 NavigationStack(path: $productsRouter.path) {
                     container.productFeature.makeProductView()
+                        .navigationDestination(for: ProductRoute.self) { route in
+                            switch route {
+                            case .detail(let product):
+                                container.productDetailFeature.makeProductDetailView(baseDetails: product)
+                            }
+                        }
                 }
                 .environment(productsRouter)
             }

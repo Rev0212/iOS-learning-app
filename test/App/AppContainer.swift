@@ -42,6 +42,10 @@ final class AppContainer {
         session: session
     )
     
+    lazy var productDetailFeature = ProductDetailFeature(
+        client: mainAuthenticaltedClient
+    )
+    
     init(
         environment: NetworkEnvironment = .staging,
         tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore(),

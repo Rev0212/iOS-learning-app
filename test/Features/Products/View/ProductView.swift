@@ -19,7 +19,7 @@ struct ProductView: View {
     var body: some View {
         VStack {
             switch viewModel.state {
-            case .error(let string):
+            case .error(_):
                 ErrorView(retry: viewModel.loadProducts)
             case .loading:
                 ProgressView()
@@ -42,6 +42,8 @@ struct ProductView: View {
 
 struct ProductSuccessView: View {
     
+    @Environment(Router.self) private var router
+    
     let products: [Product]
     let hasMore: Bool
     let onRefresh: () async -> Void
@@ -51,7 +53,10 @@ struct ProductSuccessView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
                 ForEach(products) { product in
-                    ProductRow(product: product)
+                    
+                    ProductRow(product: product) {
+                        router.push(ProductRoute.detail(product: product))
+                    }
                     
                     Divider()
                 }
@@ -70,6 +75,7 @@ struct ProductSuccessView: View {
 
 struct ProductRow: View {
     let product: Product
+    let onclick: () -> Void
     
     var body: some View {
         HStack(alignment: .center) {
@@ -82,7 +88,9 @@ struct ProductRow: View {
             
             Spacer()
             
-            Button(action: {}) {
+            Button(action: {
+                onclick()
+            }) {
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.black)
                     .padding(.trailing, 16)
@@ -91,4 +99,6 @@ struct ProductRow: View {
         }
         .frame(maxWidth: .infinity)
     }
+    
+   
 }
