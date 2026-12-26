@@ -9,7 +9,7 @@ struct LoginFeature {
 
     let authClient: NetworkRequesting
     let tokenStore: TokenProviding
-    let onLoginSuccess: () -> Void
+    let onLoginSuccess: (User) -> Void
 
     func makeLoginView() -> LoginView {
         LoginView(

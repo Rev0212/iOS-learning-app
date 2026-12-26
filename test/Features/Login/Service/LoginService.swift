@@ -15,13 +15,15 @@ struct LoginService {
         
     }
     
-    func login(username: String, password: String) async throws {
+    func login(username: String, password: String) async throws -> User {
         
         let loginRequest = LoginRequest(username: username, password: password)
         
         let res = try await authClient.post(endpoint: Endpoints.login, body: loginRequest, headers: [:], responseType: LoginResponse.self)
         
         try tokenStore.saveToken(res.accessToken)
+        
+        return User(username: res.username, email: res.email)
         
     }
     

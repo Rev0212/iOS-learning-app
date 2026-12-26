@@ -12,9 +12,9 @@ import Observation
 final class LoginViewModel: Observable {
     
     private let service: LoginService
-    private let onLoginSuccess: () -> Void
+    private let onLoginSuccess: (User) -> Void
     
-    init(service: LoginService, onLoginSuccess: @escaping () -> Void) {
+    init(service: LoginService, onLoginSuccess: @escaping (User) -> Void) {
         self.service = service
         self.onLoginSuccess = onLoginSuccess
     }
@@ -32,8 +32,8 @@ final class LoginViewModel: Observable {
         defer { isLoading = false }
 
         do {
-            try await service.login(username: username, password: password)
-            onLoginSuccess()
+            let user = try await service.login(username: username, password: password)
+            onLoginSuccess(user)
         } catch NetworkError.badRequest {
             errorMessage = "Wrong username or password."
         } catch NetworkError.transport {

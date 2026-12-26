@@ -7,4 +7,6 @@
 
 struct LoginResponse: Decodable {
     let accessToken: String
+    let username: String
+    let email: String
 }

@@ -73,7 +73,7 @@ struct LoginView: View {
     LoginView(
         viewModel: LoginViewModel(
             service: LoginService(authClient: authClient, tokenStore: tokenStore),
-            onLoginSuccess: {}
+            onLoginSuccess: { _ in }
         )
     )
 }

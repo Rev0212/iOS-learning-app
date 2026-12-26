@@ -12,6 +12,8 @@ final class AppContainer {
     private let environment: NetworkEnvironment
     private let tokenStore: AuthTokenProviding & TokenProviding
     
+    private let storage: StorageManaging
+    
     private lazy var authClient: NetworkRequesting = NetworkClient(
         env: environment,
         service: .auth,
@@ -29,7 +31,7 @@ final class AppContainer {
     lazy var loginFeature = LoginFeature(
         authClient: authClient,
         tokenStore: tokenStore,
-        onLoginSuccess: { [session] in session.didLogIn() }
+        onLoginSuccess: { [session] user in session.didLogIn(user: user) }
     )
     
     lazy var productFeature = ProductFeature(
@@ -38,10 +40,12 @@ final class AppContainer {
     
     init(
         environment: NetworkEnvironment = .staging,
-        tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore()
+        tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore(),
+        storage: StorageManaging = UserDefaultsManager()
     ) {
         self.environment = environment
         self.tokenStore = tokenStore
-        self.session = Session(tokenStore: tokenStore)
+        self.storage = storage
+        self.session = Session(tokenStore: tokenStore, storage: storage)
     }
 }
