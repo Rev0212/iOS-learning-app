@@ -76,8 +76,7 @@ final class ProductsViewModel : Observable {
         searchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(300))
-                async let products = service.searchProducts(q: text)
-                let results = try await products
+                let results = try await service.searchProducts(q: text)
                 guard !Task.isCancelled else {
                     return
                 }
@@ -91,5 +90,4 @@ final class ProductsViewModel : Observable {
             }
         }
     }
-    
 }
