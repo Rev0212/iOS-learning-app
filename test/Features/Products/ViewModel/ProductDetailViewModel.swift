@@ -34,10 +34,10 @@ final class ProductDetailViewModel {
         }
     }
     
-    func addProductToCart(product: ProductDetail, quantity: Int) {
-        guard quantity > 0, quantity <= product.stock else { return }
+    func addProductToCart(product: ProductDetail, quantity: Int) -> Bool {
+        guard quantity > 0, quantity <= product.stock else { return false }
         let cartProduct = makeCartItem(product, quantity: quantity)
-        cart.addItem(cartProduct)
+        return cart.addItem(cartProduct)
     }
     
     private func makeCartItem(_ product: ProductDetail, quantity: Int) -> CartItem {
@@ -45,7 +45,8 @@ final class ProductDetailViewModel {
                  quantity: quantity,
                  price: product.price,
                  title: product.title,
-                 thumbnail: product.thumbnail
+                 thumbnail: product.thumbnail,
+                 stock: product.stock
         )
     }
 }

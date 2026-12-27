@@ -32,9 +32,9 @@ struct ProductDetailView: View {
 
                 if let detail = productDetail {
                     AddToCartSection(stock: detail.stock) { quantity in
-                        viewModel.addProductToCart(product: detail, quantity: quantity)
+                        let isAdded = viewModel.addProductToCart(product: detail, quantity: quantity)
                         withAnimation(.spring()) {
-                            toastMessage = "Item added to cart"
+                            toastMessage = isAdded ? "Item added to cart" : "Only \(detail.stock) in stock"
                         }
                     }
                 }

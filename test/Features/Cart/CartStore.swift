@@ -18,7 +18,22 @@ final class CartStore {
         items.reduce(0) { $0 + $1.quantity }
     }
     
-    func addItem(_ item: CartItem) {
+    var totalPrice: Double {
+        items.reduce(0) { $0 + ($1.price * Double($1.quantity)) }
+    }
+    
+    var isEmpty: Bool {
+        items.isEmpty
+    }
+    
+    /// Returns `false` and changes nothing if the cart would hold more than the stock.
+    @discardableResult
+    func addItem(_ item: CartItem) -> Bool {
+        let quantityInCart = items.first(where: { $0.id == item.id })?.quantity ?? 0
+        guard quantityInCart + item.quantity <= item.stock else {
+            return false
+        }
+        
         if let index = items.firstIndex(where: {$0.id == item.id}) {
             items[index].quantity += item.quantity
         } else {
@@ -26,10 +41,11 @@ final class CartStore {
         }
         
         Logger.app.info("Added item: \(item.title)")
+        return true
     }
     
-    func removeItem(_ item: CartItem) {
-        if let index = items.firstIndex(where: {$0.id == item.id}) {
+    func removeItem(_ id: Int) {
+        if let index = items.firstIndex(where: {$0.id == id}) {
             items.remove(at: index)
         }
     }
@@ -47,8 +63,11 @@ final class CartStore {
             return
         }
         
+        guard items[index].quantity < items[index].stock else {
+            return
+        }
+        
         items[index].quantity += 1
-
     }
     
     func decrement(_ id: Int) {
