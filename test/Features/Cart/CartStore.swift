@@ -14,6 +14,8 @@ final class CartStore {
     
     private(set) var items: [CartItem] = []
     
+    private let repo: CartRepository
+    
     var totalQuantity: Int {
         items.reduce(0) { $0 + $1.quantity }
     }
@@ -26,8 +28,11 @@ final class CartStore {
         items.isEmpty
     }
     
-    /// Returns `false` and changes nothing if the cart would hold more than the stock.
-    @discardableResult
+    init(cartRepository: CartRepository) {
+        self.repo = cartRepository
+        self.items = repo.loadItems()
+    }
+
     func addItem(_ item: CartItem) -> Bool {
         let quantityInCart = items.first(where: { $0.id == item.id })?.quantity ?? 0
         guard quantityInCart + item.quantity <= item.stock else {
@@ -36,8 +41,10 @@ final class CartStore {
         
         if let index = items.firstIndex(where: {$0.id == item.id}) {
             items[index].quantity += item.quantity
+            repo.saveItem(items[index])
         } else {
             items.append(item)
+            repo.saveItem(item)
         }
         
         Logger.app.info("Added item: \(item.title)")
@@ -47,15 +54,13 @@ final class CartStore {
     func removeItem(_ id: Int) {
         if let index = items.firstIndex(where: {$0.id == id}) {
             items.remove(at: index)
+            repo.deleteItem(id)
         }
     }
     
     func clear() {
-        guard !items.isEmpty else {
-            return
-        }
-        
         items.removeAll()
+        repo.deleteAllItems()
     }
     
     func increment(_ id: Int) {
@@ -68,6 +73,7 @@ final class CartStore {
         }
         
         items[index].quantity += 1
+        repo.saveItem(items[index])
     }
     
     func decrement(_ id: Int) {
@@ -76,9 +82,10 @@ final class CartStore {
         }
         
         if items[index].quantity <= 1 {
-            items.remove(at: index)
+            removeItem(id)
         } else {
             items[index].quantity -= 1
+            repo.saveItem(items[index])
         }
     }
     

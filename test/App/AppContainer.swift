@@ -5,9 +5,13 @@
 //  Created by Revanth A on 25/12/26.
 //
 
+import SwiftData
+
 final class AppContainer {
     
     let session: Session
+    
+    private let modelContainer: ModelContainer
     
     private let environment: NetworkEnvironment
     private let tokenStore: AuthTokenProviding & TokenProviding
@@ -56,13 +60,17 @@ final class AppContainer {
     init(
         environment: NetworkEnvironment = .staging,
         tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore(),
-        storage: StorageManaging = UserDefaultsManager(),
-        cart: CartStore = CartStore()
+        storage: StorageManaging = UserDefaultsManager()
     ) {
         self.environment = environment
         self.tokenStore = tokenStore
         self.storage = storage
         self.session = Session(tokenStore: tokenStore, storage: storage)
-        self.cart = cart
+        do {
+            modelContainer = try ModelContainer(for: CartModel.self)
+        } catch {
+            fatalError("Couldn't open the database: \(error)")
+        }
+        self.cart = CartStore(cartRepository: CartRepository(context: modelContainer.mainContext))
     }
 }
