@@ -11,6 +11,7 @@ struct ProductDetailView: View {
 
     let product: Product
     @State private var viewModel: ProductDetailViewModel
+    @State private var toastMessage: String? = nil
 
     init(product: Product, viewModel: ProductDetailViewModel) {
         self.product = product
@@ -27,6 +28,15 @@ struct ProductDetailView: View {
                         .font(.title2.weight(.semibold))
                     Text(product.price, format: .currency(code: "USD"))
                         .font(.title3)
+                }
+
+                if let detail = productDetail {
+                    AddToCartSection(stock: detail.stock) { quantity in
+                        viewModel.addProductToCart(product: detail, quantity: quantity)
+                        withAnimation(.spring()) {
+                            toastMessage = "Item added to cart"
+                        }
+                    }
                 }
 
                 switch viewModel.state {
@@ -47,6 +57,29 @@ struct ProductDetailView: View {
         .task {
             await viewModel.fetchProduct(id: product.id)
         }
+        .overlay(alignment: .bottom){
+            if let toastMessage = toastMessage {
+                Text(toastMessage)
+                    .padding(12)
+                    .background(.regularMaterial, in: .capsule)
+                    .padding(.bottom, 16)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: toastMessage) {
+            guard toastMessage != nil else {
+                return
+            }
+            
+            do {
+                try await Task.sleep(for: .seconds(2))
+                withAnimation(.spring()) {
+                    toastMessage = nil
+                }
+            } catch {
+                    // Task was cancelled.
+            }
+        }
     }
 
     // The list's thumbnail is shown until the full images arrive.
@@ -55,6 +88,13 @@ struct ProductDetailView: View {
             return detail.images
         }
         return [product.thumbnail]
+    }
+    
+    private var productDetail: ProductDetail? {
+        if case .success(let detail) = viewModel.state {
+            return detail
+        }
+        return nil
     }
 
     private var errorSection: some View {
@@ -71,6 +111,35 @@ struct ProductDetailView: View {
             .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct AddToCartSection: View {
+
+    let stock: Int
+    let onAdd: (Int) -> Void
+
+    @State private var quantity = 1
+
+    private var isInStock: Bool { stock > 0 }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            if isInStock {
+                Stepper("Quantity: \(quantity)", value: $quantity, in: 1...stock)
+            }
+
+            Button {
+                onAdd(quantity)
+                quantity = 1
+            } label: {
+                Text(isInStock ? "Add to cart" : "Out of stock")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(!isInStock)
+        }
     }
 }
 

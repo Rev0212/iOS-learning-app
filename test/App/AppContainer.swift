@@ -13,6 +13,7 @@ final class AppContainer {
     private let tokenStore: AuthTokenProviding & TokenProviding
     
     private let storage: StorageManaging
+    let cart: CartStore
     
     private lazy var authClient: NetworkRequesting = NetworkClient(
         env: environment,
@@ -43,17 +44,24 @@ final class AppContainer {
     )
     
     lazy var productDetailFeature = ProductDetailFeature(
-        client: mainAuthenticaltedClient
+        client: mainAuthenticaltedClient,
+        cart: cart
+    )
+    
+    lazy var cartFeature = CartFeature(
+        cart: cart
     )
     
     init(
         environment: NetworkEnvironment = .staging,
         tokenStore: AuthTokenProviding & TokenProviding = KeychainTokenStore(),
-        storage: StorageManaging = UserDefaultsManager()
+        storage: StorageManaging = UserDefaultsManager(),
+        cart: CartStore = CartStore()
     ) {
         self.environment = environment
         self.tokenStore = tokenStore
         self.storage = storage
         self.session = Session(tokenStore: tokenStore, storage: storage)
+        self.cart = cart
     }
 }

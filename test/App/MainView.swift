@@ -37,10 +37,11 @@ struct MainView: View {
             
             Tab("Cart", systemImage: "cart", value: .Cart) {
                 NavigationStack(path: $cartRouter.path) {
-                    Text("Cart Screen")
+                    container.cartFeature.makeCartView()
                 }
                 .environment(cartRouter)
             }
+            .badge(container.cart.totalQuantity) 
             
             Tab("Profile", systemImage: "person", value: .Profile) {
                 NavigationStack(path: $profileRouter.path) {

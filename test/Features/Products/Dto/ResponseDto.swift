@@ -18,6 +18,7 @@ struct ProductDetail: Decodable {
     let shippingInformation: String
     let images: [String]
     let reviews: [Review]
+    let thumbnail: String
     
 }
 

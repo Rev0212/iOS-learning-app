@@ -12,16 +12,16 @@ import Foundation
 @Observable
 final class ProductDetailViewModel {
     
-    
+    private var cart: CartStore
     private var service: ProductDetailService
     var state: UIState<ProductDetail> = .loading
     
     
-    init(service: ProductDetailService) {
+    init(service: ProductDetailService, cart: CartStore) {
         self.service = service
+        self.cart = cart
     }
         
-    
     func fetchProduct(id: Int) async {
         
         if case .success = state { return }
@@ -32,5 +32,20 @@ final class ProductDetailViewModel {
         } catch {
             state = .error(error.localizedDescription)
         }
+    }
+    
+    func addProductToCart(product: ProductDetail, quantity: Int) {
+        guard quantity > 0, quantity <= product.stock else { return }
+        let cartProduct = makeCartItem(product, quantity: quantity)
+        cart.addItem(cartProduct)
+    }
+    
+    private func makeCartItem(_ product: ProductDetail, quantity: Int) -> CartItem {
+        CartItem(id: product.id,
+                 quantity: quantity,
+                 price: product.price,
+                 title: product.title,
+                 thumbnail: product.thumbnail
+        )
     }
 }
