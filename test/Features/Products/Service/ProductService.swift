@@ -20,6 +20,11 @@ struct ProductService {
         return res.products
     }
     
+    func searchProducts(q: String) async throws -> [Product] {
+        let res = try await client.get(endpoint: Endpoints.searchProducts(q: q), headers: [:], responseType: ProductsResponse.self)
+        return res.products
+    }
+    
     
     enum Endpoints {
         
@@ -29,6 +34,15 @@ struct ProductService {
                 query: [
                     URLQueryItem(name: "limit", value: String(limit)),
                     URLQueryItem(name: "skip", value: String(skip))
+                ]
+            )
+        }
+        
+        static func searchProducts(q: String) -> Endpoint {
+            Endpoint(
+                path: "/products/search",
+                query: [
+                    URLQueryItem(name: "q", value: q)
                 ]
             )
         }

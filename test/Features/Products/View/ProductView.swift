@@ -11,6 +11,7 @@ import SwiftUI
 struct ProductView: View {
     
     @State var viewModel: ProductsViewModel
+    @State private var searchText = ""
     
     init(viewModel: ProductsViewModel) {
         self.viewModel = viewModel
@@ -18,24 +19,51 @@ struct ProductView: View {
     
     var body: some View {
         VStack {
-            switch viewModel.state {
-            case .error(_):
-                ErrorView(retry: viewModel.loadProducts)
-            case .loading:
-                ProgressView()
-            case .success(let data):
-                ProductSuccessView(
-                    products: data,
-                    hasMore: viewModel.hasMore,
-                    onRefresh: viewModel.refresh,
-                    onLoadMore: viewModel.loadMore
-                )
+            if let results = viewModel.searchResults {
+                searchContent(results)
+            } else {
+                productsContent
             }
+        }
+        .searchable(text: $searchText)
+        .onChange(of: searchText) { _, newValue in
+            viewModel.search(newValue)
         }
         .navigationTitle("Products")
         .navigationBarTitleDisplayMode(.inline)
         .task {
             await viewModel.loadProducts()
+        }
+    }
+    
+    @ViewBuilder
+    private var productsContent: some View {
+        switch viewModel.state {
+        case .error(_):
+            ErrorView(retry: viewModel.loadProducts)
+        case .loading:
+            ProgressView()
+        case .success(let data):
+            ProductSuccessView(
+                products: data,
+                hasMore: viewModel.hasMore,
+                onRefresh: viewModel.refresh,
+                onLoadMore: viewModel.loadMore
+            )
+        }
+    }
+    
+    @ViewBuilder
+    private func searchContent(_ results: [Product]) -> some View {
+        if results.isEmpty {
+            ContentUnavailableView.search(text: searchText)
+        } else {
+            ProductSuccessView(
+                products: results,
+                hasMore: false,
+                onRefresh: { viewModel.search(searchText) },
+                onLoadMore: {}
+            )
         }
     }
 }

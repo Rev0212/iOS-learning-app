@@ -7,6 +7,7 @@
 
 import Observation
 import Foundation
+import os
 
 @Observable
 final class ProductsViewModel : Observable {
@@ -16,6 +17,8 @@ final class ProductsViewModel : Observable {
     private(set) var hasMore = false
     private var isLoadingMore = false
     
+    private(set) var searchResults: [Product]?
+    private var searchTask: Task<Void, Never>?
     
     private var numberOfProductsInEachPage: Int = 10
     
@@ -62,5 +65,31 @@ final class ProductsViewModel : Observable {
         
     }
     
+    func search(_ text: String) {
+        searchTask?.cancel()
+        
+        guard !text.isEmpty else {
+            searchResults = nil
+            return
+        }
+        
+        searchTask = Task {
+            do {
+                try await Task.sleep(for: .milliseconds(300))
+                async let products = service.searchProducts(q: text)
+                let results = try await products
+                guard !Task.isCancelled else {
+                    return
+                }
+                searchResults = results
+            } catch is CancellationError {
+                Logger.app.debug("Search cancelled before the request")
+            } catch let error as URLError where error.code == .cancelled {
+                Logger.app.debug("Search request cancelled")
+            } catch {
+                Logger.app.error("Search failed: \(error)")
+            }
+        }
+    }
     
 }
