@@ -13,6 +13,7 @@ import os
 final class ProfileViewModel {
     
     private let session: Session
+    private let cart: CartStore
     
     var errorMessage: String?
     
@@ -20,13 +21,15 @@ final class ProfileViewModel {
         session.user
     }
     
-    init(session: Session){
+    init(session: Session, cart: CartStore){
         self.session = session
+        self.cart = cart
     }
     
     func logout() {
         do {
          try session.logOut()
+         cart.clear()
         } catch {
             errorMessage = "Couldn't log out. Please try again."
             Logger.app.error("Logout failed: \(error.localizedDescription)")

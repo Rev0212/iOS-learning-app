@@ -40,7 +40,8 @@ final class AppContainer {
     )
     
     lazy var profileFeature = ProfileFeature(
-        session: session
+        session: session,
+        cart: cart
     )
     
     lazy var productDetailFeature = ProductDetailFeature(
