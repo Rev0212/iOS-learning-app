@@ -1,0 +1,117 @@
+CONCURRENCY NOTES
+Learning code only. Not part of the app.
+
+
+1. ONE BY ONE vs async let vs TaskGroup
+   Was in ProductsViewModel. Called from ProductView's .task.
+   Measured: one by one 1.73 s, async let 0.45 s (three requests).
+   - async let: a fixed number of requests; use results in the order you await them.
+   - TaskGroup: any number of requests; use results in the order they finish.
+
+    //Learning Code
+    func compareLoading() async {
+        let clock = ContinuousClock()
+        
+        let oneByOne = await clock.measure {
+            _ = try? await service.searchProducts(q: "phone")
+            _ = try? await service.searchProducts(q: "laptop")
+            _ = try? await service.searchProducts(q: "watch")
+        }
+        print("one by one:", oneByOne)
+        
+        let together = await clock.measure {
+            async let phones = service.searchProducts(q: "phone")
+            async let laptop = service.searchProducts(q: "laptop")
+            async let watch = service.searchProducts(q: "watch")
+
+            
+            _ = try? await (phones, laptop, watch)
+        }
+        
+        print("together:", together)
+        
+        let words = ["phone", "laptop", "watch", "shoes", "perfume"]
+        
+        let grouped = await clock.measure {
+            
+            await withTaskGroup(of: (String, Result<Int, Error>).self) { group in
+                
+                for word in words {
+                    
+                    group.addTask {
+                        do {
+                            
+                            if word == "laptop" {
+                                throw URLError(.badServerResponse)
+                            }
+                            
+                            let products = try await self.service.searchProducts(q: word)
+                            
+                            return (word, .success(products.count))
+                            
+                        } catch {
+                            return (word, .failure(error))
+                        }
+                    }
+                }
+                
+                for await (word, result) in group {
+                    
+                    switch result {
+                        
+                    case .success(let count):
+                        print("\(word) succeeded: \(count) products")
+                        
+                    case .failure(let error):
+                        print("\(word) failed: \(error)")
+                    }
+                }
+            }
+        }
+        
+        print("group:", grouped)
+    }
+
+
+2. ACTOR: five callers share one refresh
+   Prints "refresh #1 sent" once, then "got token-1" five times.
+   - An actor is free while a task waits at an await (reentrancy).
+   - So store the task before awaiting it, and let later callers join it.
+
+actor TokenRefresher {
+    private var refreshCount = 0
+    private var refreshTask: Task<String, Never>?
+
+    func freshToken() async -> String {
+        if let refreshTask {
+            return await refreshTask.value
+        }
+        
+        let task = Task {
+            refreshCount += 1
+            let number = refreshCount
+            
+            print("refresh #\(number) sent")
+            
+            try? await Task.sleep(for: .seconds(1))
+            
+            return "token-\(number)"
+        }
+        
+        refreshTask = task
+        
+        let token = await task.value
+        refreshTask = nil
+        return token
+    }
+}
+
+func compareRefresh() async {
+    let refresher = TokenRefresher()
+    await withTaskGroup(of: String.self) { group in
+        for _ in 1...5 {
+            group.addTask { await refresher.freshToken() }
+        }
+        for await token in group { print("got", token) }
+    }
+}
