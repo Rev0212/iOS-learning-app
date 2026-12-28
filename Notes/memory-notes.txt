@@ -1,0 +1,42 @@
+MEMORY NOTES (ARC, retain cycles, weak)
+
+- ARC frees an object when its strong reference count reaches 0. deinit runs then.
+- Retain cycle: two objects hold each other strongly, so neither reaches 0.
+- Fix: make one side weak. The owner holds strongly, the owned one points back weakly.
+- [weak self] is needed when a closure is stored and never goes away.
+  A short Task lets go of self when it finishes, so it doesn't leak.
+- Find a leak: Debug Memory Graph in Xcode, filter by the class name.
+
+With [weak self] both screens are freed. Use self.name instead and "Second" leaks.
+
+----------------------------------------
+
+final class Screen {
+    let name: String
+    var onTap: (() -> Void)?
+
+    init(name: String) {
+        self.name = name
+        print("🟢 \(name) created")
+    }
+    
+    deinit { print("🔴 \(name) freed") }
+
+    func setUp() {
+        onTap = {
+            [weak self] in
+            print("tapped", self?.name ?? "nobody")
+        }
+    }
+}
+
+func memoryDemo() {
+    print("--- 1. no closure")
+    let first = Screen(name: "First")
+    print("using", first.name)
+
+    print("--- 2. with closure")
+    let second = Screen(name: "Second")
+    second.setUp()
+    second.onTap?()
+}
