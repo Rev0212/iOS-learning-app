@@ -19,6 +19,11 @@ final class AppContainer {
     private let storage: StorageManaging
     let cart: CartStore
     
+    let imageService = ImageService(
+        cache: LRUCache(capacity: 50),
+        imgLoader: ImageLoader()
+    )
+    
     private lazy var authClient: NetworkRequesting = NetworkClient(
         env: environment,
         service: .auth,

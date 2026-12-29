@@ -80,6 +80,7 @@ struct CartTotalView: View {
 }
 
 struct CartItemView: View {
+    @Environment(ImageService.self) private var imageService
     let item: CartItem
     let onIncrement: (Int) -> Void
     let onDecrement: (Int) -> Void
@@ -91,7 +92,7 @@ struct CartItemView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                AsyncImageView(url: item.thumbnail)
+                AsyncImageView(url: item.thumbnail, imageService: imageService)
                     .background(Color(.tertiarySystemFill))
                     .clipShape(.rect(cornerRadius: 12))
                 
