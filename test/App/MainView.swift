@@ -50,5 +50,6 @@ struct MainView: View {
                 .environment(profileRouter)
             }
         }
+        .environment(container.imageService)
     }
 }

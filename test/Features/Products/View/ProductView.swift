@@ -102,12 +102,13 @@ struct ProductSuccessView: View {
 }
 
 struct ProductRow: View {
+    @Environment(ImageService.self) private var imageService
     let product: Product
     let onclick: () -> Void
     
     var body: some View {
         HStack(alignment: .center) {
-            AsyncImageView(url: product.thumbnail)
+            AsyncImageView(url: product.thumbnail, imageService: imageService)
             
             VStack(alignment: .leading) {
                 Text(product.title)
